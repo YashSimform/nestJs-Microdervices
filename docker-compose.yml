@@ -1,0 +1,214 @@
+# services:
+#   auth:
+#     build:
+#       context: ./
+#       dockerfile: ./apps/auth/Dockerfile
+#       target: development
+#     command: npm run start:dev auth
+#     env_file:
+#       - ./apps/auth/.env
+#     environment:
+#       # MongoDB setup (commented out - using PostgreSQL)
+#       # - MONGODB_URI=mongodb://mongo:27017
+#       # MySQL setup (commented out - using PostgreSQL)
+#       # - MONGODB_URI=mysql://root:password@mysql:3306/sleeper
+#       - MONGODB_URI=postgresql://postgres:password@postgres:5432/sleeper
+#     ports:
+#       - "3001:3001"
+#     volumes:
+#       - ./:/usr/src/app   # mount entire monorepo
+#       - /usr/src/app/node_modules
+#     depends_on:
+#       - postgres
+
+#   reservations:
+#     build:
+#       context: ./
+#       dockerfile: ./apps/reservations/Dockerfile
+#       target: development
+#     command: npm run start:debug reservations
+#     env_file:
+#       - ./apps/reservations/.env
+#     environment:
+#       # MongoDB setup (commented out - using PostgreSQL)
+#       # - MONGODB_URI=mongodb://mongo:27017
+#       # MySQL setup (commented out - using PostgreSQL)
+#       # - MONGODB_URI=mysql://root:password@mysql:3306/sleeper
+#       - MONGODB_URI=postgresql://postgres:password@postgres:5432/sleeper
+#       - AUTH_HOST=auth
+#       - AUTH_PORT=3002
+#       - PAYMENTS_HOST=payments
+#       - PAYMENTS_PORT=3003
+#     ports:
+#       - "3000:3000"
+#       - "9229:9229"
+#     volumes:
+#       - ./:/usr/src/app
+#       - /usr/src/app/node_modules
+#     depends_on:
+#       - postgres
+#       - auth
+#       - payments
+
+#   payments:
+#     build:
+#       context: ./
+#       dockerfile: ./apps/payments/Dockerfile
+#       target: development
+#     command: npm run start:dev payments
+#     env_file:
+#       - ./apps/payments/.env
+#     environment:
+#       # MongoDB setup (commented out - using PostgreSQL)
+#       # - MONGODB_URI=mongodb://mongo:27017
+#       # MySQL setup (commented out - using PostgreSQL)
+#       # - MONGODB_URI=mysql://root:password@mysql:3306/sleeper
+#       - MONGODB_URI=postgresql://postgres:password@postgres:5432/sleeper
+#     ports:
+#       - "3003:3003"
+#     volumes:
+#       - ./:/usr/src/app
+#       - /usr/src/app/node_modules
+#     depends_on:
+#       - postgres
+
+#   notifications:
+#     build:
+#       context: ./
+#       dockerfile: ./apps/notifications/Dockerfile
+#       target: development
+#     command: npm run start:dev notifications
+#     env_file:
+#       - ./apps/notifications/.env
+#     ports:
+#       - "3004:3004"
+#     volumes:
+#       - ./:/usr/src/app
+#       - /usr/src/app/node_modules
+#     depends_on:
+#       - auth
+#       - reservations
+#       - payments
+
+#   # MongoDB setup (commented out - using PostgreSQL)
+#   mongo:
+#     image: mongo
+#     ports:
+#       - "27017:27017"
+#     volumes:
+#       - mongo_data:/data/db
+
+#   # MySQL setup (commented out - using PostgreSQL)
+#   # mysql:
+#   #   image: mysql:8.0
+#   #   environment:
+#   #     - MYSQL_ROOT_PASSWORD=password
+#   #     - MYSQL_DATABASE=sleeper
+#   #   env_file:
+#   #     - .env
+#   #   ports:
+#   #     - "3306:3306"
+#   #   volumes:
+#   #     - mysql_data:/var/lib/mysql
+
+# #   postgres:
+# #     image: postgres:15-alpine
+# #     environment:
+# #       - POSTGRES_USER=postgres
+# #       - POSTGRES_PASSWORD=password
+# #       - POSTGRES_DB=sleeper
+# #     env_file:
+# #       - .env
+# #     ports:
+# #       - "5432:5432"
+# #     volumes:
+# #       - postgres_data:/var/lib/postgresql/data
+
+# #   pgadmin:
+# #     image: dpage/pgadmin4:latest
+# #     environment:
+# #       - PGADMIN_DEFAULT_EMAIL=admin@admin.com
+# #       - PGADMIN_DEFAULT_PASSWORD=admin
+# #     ports:
+# #       - "5050:80"
+# #     depends_on:
+# #       - postgres
+# #     volumes:
+# #       - pgadmin_data:/var/lib/pgadmin
+
+# # volumes:
+# #   postgres_data:
+# #   pgadmin_data:
+# #   # mysql_data:  # MySQL volume (commented out)
+# #   # mongo_data:  # MongoDB volume (commented out)
+
+#   rabbitmq:
+#     image: rabbitmq:3-management-alpine
+#     ports:
+#       - "5672:5672"
+#       - "15672:15672"
+#     volumes:
+#       - rabbitmq_data:/var/lib/rabbitmq
+#     environment:
+#       - RABBITMQ_DEFAULT_USER=guest
+#       - RABBITMQ_DEFAULT_PASS=guest
+
+# volumes:
+#   # postgres_data:
+#   # pgadmin_data:
+#   mongo_data:
+#   rabbitmq_data:
+#   # mysql_data:  # MySQL volume (commented out)
+
+
+services:
+  reservations:
+    build:
+      context: .
+      dockerfile: ./apps/reservations/Dockerfile
+      target: development
+    command: pnpm run start:dev reservations
+    env_file:
+      - ./apps/reservations/.env
+    ports:
+      - '3000:3000'
+    volumes:
+      - .:/usr/src/app
+  auth:
+    build:
+      context: .
+      dockerfile: ./apps/auth/Dockerfile
+      target: development
+    command: pnpm run start:dev auth
+    env_file:
+      - ./apps/auth/.env
+    ports:
+      - '3001:3001'
+    volumes:
+      - .:/usr/src/app
+  payments:
+    build:
+      context: .
+      dockerfile: ./apps/payments/Dockerfile
+      target: development
+    command: pnpm run start:dev payments
+    env_file:
+      - ./apps/payments/.env
+    volumes:
+      - .:/usr/src/app
+  notifications:
+    build:
+      context: .
+      dockerfile: ./apps/notifications/Dockerfile
+      target: development
+    command: pnpm run start:dev notifications
+    env_file:
+      - ./apps/notifications/.env
+    volumes:
+      - .:/usr/src/app
+  mongo:
+    image: mongo
+  rabbitmq:
+    image: rabbitmq
+    ports:
+      - 5672:5672

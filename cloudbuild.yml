@@ -1,0 +1,76 @@
+steps:
+
+  # Build and push the reservations service
+  - name: 'gcr.io/cloud-builders/docker'
+    args:
+    [
+      'build',
+      't',
+      'us-east4-docker.pkg.dev/sleeper-349418/reservations/production',
+      'f',
+      'apps/reservations/Dockerfile',
+      '.',
+    ]
+
+  - name: 'gcr.io/cloud-builders/docker'  
+    args:
+    [
+      'push',
+      'us-east4-docker.pkg.dev/sleeper-349418/reservations/production',
+    ]
+
+  # Build and push the auth service
+  - name: 'gcr.io/cloud-builders/docker'
+    args:
+    [
+      'build',
+      't',
+      'us-east4-docker.pkg.dev/sleeper-349418/auth/production',
+      'f',
+      'apps/auth/Dockerfile',
+      '.',
+    ]
+  - name: 'gcr.io/cloud-builders/docker'
+    args:
+    [
+      'push',
+      'us-east4-docker.pkg.dev/sleeper-349418/auth/production',
+    ]
+  
+  # Build and push the notifications service
+  - name: 'gcr.io/cloud-builders/docker'
+    args:
+    [
+      'build',
+      't',
+      'us-east4-docker.pkg.dev/sleeper-349418/notifications/production',
+      'f',
+      'apps/notifications/Dockerfile',
+      '.',
+    ]
+
+  - name: 'gcr.io/cloud-builders/docker'
+    args:
+    [
+      'push',
+      'us-east4-docker.pkg.dev/sleeper-349418/notifications/production',
+    ]
+
+   # Build and push the payments service
+  - name: 'gcr.io/cloud-builders/docker'
+    args:
+    [
+      'build',
+      't',
+      'us-east4-docker.pkg.dev/sleeper-349418/payments/production',
+      'f',
+      'apps/payments/Dockerfile',
+      '.',
+    ]
+
+  - name: 'gcr.io/cloud-builders/docker'
+    args:
+    [
+      'push',
+      'us-east4-docker.pkg.dev/sleeper-349418/payments/production',
+    ]
